@@ -1,0 +1,13 @@
+{
+  "name": "jarvis",
+  "version": "8.0.0",
+  "description": "JARVIS — Stark HUD agentic AI assistant",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050a14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>J.A.R.V.I.S</title>
+  <link rel="manifest" href="manifest.json" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<canvas id="particleCanvas"></canvas>
+
+<!-- ============ BOOT ============ -->
+<div id="bootScreen">
+  <div class="boot-logo">
+    <div class="arc-reactor" id="bootReactor">
+      <div class="reactor-outer"></div>
+      <div class="reactor-glow"></div>
+      <div class="reactor-ring r3"></div>
+      <div class="reactor-ring r2"></div>
+      <div class="reactor-ring r1"></div>
+      <div class="reactor-coils" id="bootCoils"></div>
+      <div class="reactor-core"></div>
+    </div>
+    <div class="boot-text">
+      <div class="boot-title">JARVIS</div>
+      <div class="boot-subtitle">Just A Rather Very Intelligent System</div>
+      <div class="boot-progress"><div class="boot-bar" id="bootBar"></div></div>
+      <div class="boot-status" id="bootStatus">Initializing core systems…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="mainApp" class="hidden">
+
+  <!-- TOP BAR -->
+  <div class="hud-top">
+    <div class="hud-left">
+      <span class="hud-brand">JARVIS</span>
+      <span class="hud-version" id="hudVersion">v8.0</span>
+    </div>
+    <div class="hud-center">
+      <div class="hud-time" id="hudTime">00:00:00</div>
+      <div class="hud-date" id="hudDate">—</div>
+    </div>
+    <div class="hud-right">
+      <div class="status-dot active" id="netDot"></div>
+      <span class="lbl" id="netLbl">ONLINE</span>
+    </div>
+  </div>
+
+  <!-- NAV RAIL -->
+  <nav class="side-nav" id="sideNav">
+    <button class="nav-btn active" data-panel="home"     onclick="switchPanel('home')"><span class="nav-icon">◉</span><span class="nav-label">HOME</span></button>
+    <button class="nav-btn"        data-panel="chat"     onclick="switchPanel('chat')"><span class="nav-icon">💬</span><span class="nav-label">CHAT</span></button>
+    <button class="nav-btn"        data-panel="weather"  onclick="switchPanel('weather')"><span class="nav-icon">🌤️</span><span class="nav-label">WX</span></button>
+    <button class="nav-btn"        data-panel="apps"     onclick="switchPanel('apps')"><span class="nav-icon">📱</span><span class="nav-label">APPS</span></button>
+    <button class="nav-btn"        data-panel="files"    onclick="switchPanel('files')"><span class="nav-icon">📁</span><span class="nav-label">FILES</span></button>
+    <button class="nav-btn"        data-panel="email"    onclick="switchPanel('email')"><span class="nav-icon">✉️</span><span class="nav-label">MAIL</span></button>
+    <button class="nav-btn"        data-panel="calendar" onclick="switchPanel('calendar')"><span class="nav-icon">📅</span><span class="nav-label">CAL</span></button>
+    <button class="nav-btn"        data-panel="screen"   onclick="switchPanel('screen')"><span class="nav-icon">👁️</span><span class="nav-label">SCAN</span></button>
+    <button class="nav-btn"        data-panel="memory"   onclick="switchPanel('memory')"><span class="nav-icon">🧠</span><span class="nav-label">MEM</span></button>
+    <button class="nav-btn"        data-panel="settings" onclick="switchPanel('settings')"><span class="nav-icon">⚙️</span><span class="nav-label">SET</span></button>
+  </nav>
+
+  <!-- BODY -->
+  <div class="main-content">
+
+    <!-- ===== HOME ===== -->
+    <section class="panel active" id="panel-home">
+      <div class="home-reactor-wrap">
+        <div class="arc-reactor" id="homeReactor">
+          <div class="reactor-outer"></div>
+          <div class="reactor-glow"></div>
+          <div class="reactor-ring r3"></div>
+          <div class="reactor-ring r2"></div>
+          <div class="reactor-ring r1"></div>
+          <div class="reactor-coils" id="homeCoils"></div>
+          <div class="reactor-core"></div>
+        </div>
+      </div>
+      <div class="home-greeting">
+        <div class="g-line" id="homeGreeting">Good day.</div>
+        <div class="g-sub" id="homeStatusLine">All systems nominal · tap a command or say "Hey JARVIS"</div>
+      </div>
+
+      <div class="home-stats">
+        <div class="stat-card"><div class="sc-val" id="hsWeather">—</div><div class="sc-lbl">Weather</div></div>
+        <div class="stat-card"><div class="sc-val" id="hsEvents">0</div><div class="sc-lbl">Events</div></div>
+        <div class="stat-card"><div class="sc-val" id="hsBattery">—</div><div class="sc-lbl">Battery</div></div>
+      </div>
+
+      <div class="command-grid" id="commandGrid">
+        <button class="cmd-btn" onclick="quickCmd('chat')"><span class="cmd-ico">💬</span><span class="cmd-lbl">Talk</span></button>
+        <button class="cmd-btn" onclick="toggleVoice()"><span class="cmd-ico">🎤</span><span class="cmd-lbl">Voice</span></button>
+        <button class="cmd-btn" onclick="quickAsk('What is my schedule today?')"><span class="cmd-ico">🗓️</span><span class="cmd-lbl">Briefing</span></button>
+        <button class="cmd-btn" onclick="switchPanel('weather')"><span class="cmd-ico">🌤️</span><span class="cmd-lbl">Weather</span></button>
+        <button class="cmd-btn" onclick="quickCmd('alarm')"><span class="cmd-ico">⏰</span><span class="cmd-lbl">Alarm</span></button>
+        <button class="cmd-btn" onclick="switchPanel('email')"><span class="cmd-ico">✉️</span><span class="cmd-lbl">Email</span></button>
+        <button class="cmd-btn" onclick="pickAndCall()"><span class="cmd-ico">📞</span><span class="cmd-lbl">Call</span></button>
+        <button class="cmd-btn" onclick="switchPanel('screen')"><span class="cmd-ico">👁️</span><span class="cmd-lbl">Read Screen</span></button>
+        <button class="cmd-btn" onclick="quickAsk('Give me a quick news summary of today.')"><span class="cmd-ico">📰</span><span class="cmd-lbl">News</span></button>
+        <button class="cmd-btn" onclick="quickCmd('flashlight')"><span class="cmd-ico">🔦</span><span class="cmd-lbl">Torch</span></button>
+        <button class="cmd-btn" onclick="quickAsk('Tell me an interesting fact.')"><span class="cmd-ico">✨</span><span class="cmd-lbl">Surprise</span></button>
+        <button class="cmd-btn" onclick="switchPanel('settings')"><span class="cmd-ico">⚙️</span><span class="cmd-lbl">Settings</span></button>
+      </div>
+    </section>
+
+    <!-- ===== CHAT ===== -->
+    <section class="panel" id="panel-chat">
+      <div class="chat-head">
+        <div class="arc-reactor mini" id="chatReactor">
+          <div class="reactor-ring r1"></div><div class="reactor-ring r2"></div><div class="reactor-core"></div>
+        </div>
+        <div>
+          <div class="ch-title">JARVIS</div>
+          <div class="ch-sub" id="chatSub">Online · ask anything</div>
+        </div>
+        <div class="voice-indicator" id="voiceIndicator">
+          <div class="voice-bar"></div><div class="voice-bar"></div><div class="voice-bar"></div><div class="voice-bar"></div><div class="voice-bar"></div>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages"></div>
+
+      <div class="chat-input-area">
+        <div class="input-row">
+          <button class="mic-btn" id="micBtn" onclick="toggleVoice()" aria-label="Voice">🎤</button>
+          <div class="input-wrapper">
+            <input type="text" id="chatInput" placeholder="Speak or type a command…" onkeydown="handleKey(event)" autocomplete="off" />
+          </div>
+          <button class="send-btn" onclick="sendMessage()" aria-label="Send"><span>▶</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== WEATHER ===== -->
+    <section class="panel" id="panel-weather">
+      <div class="panel-header"><div class="panel-title">WEATHER</div><div class="panel-subtitle">Live conditions · no key required</div></div>
+      <div class="weather-now glass" id="weatherNow">
+        <div class="wx-loc">Tap refresh to locate</div>
+        <div class="wx-temp">—°</div>
+        <div class="wx-desc">Awaiting position</div>
+      </div>
+      <div class="form-row" style="margin-bottom:16px">
+        <button class="jarvis-btn" onclick="loadWeather(true)">📍 Use my location</button>
+        <button class="jarvis-btn secondary" onclick="manualWeather()">🔎 Search city</button>
+      </div>
+      <div class="section-title">7-Day forecast</div>
+      <div class="wx-forecast" id="wxForecast"><div class="no-events">No data yet.</div></div>
+    </section>
+
+    <!-- ===== APPS ===== -->
+    <section class="panel" id="panel-apps">
+      <div class="panel-header"><div class="panel-title">APP LAUNCHER</div><div class="panel-subtitle">Open device apps & services</div></div>
+      <div class="grid-cards" id="appsGrid">
+        <div class="app-card" onclick="launchApp('phone')"><div class="app-icon">📞</div><div class="app-name">Phone</div><div class="app-pkg">tel:</div></div>
+        <div class="app-card" onclick="launchApp('messages')"><div class="app-icon">💬</div><div class="app-name">Messages</div><div class="app-pkg">sms:</div></div>
+        <div class="app-card" onclick="launchApp('camera')"><div class="app-icon">📷</div><div class="app-name">Camera</div><div class="app-pkg">camera</div></div>
+        <div class="app-card" onclick="launchApp('maps')"><div class="app-icon">🗺️</div><div class="app-name">Maps</div><div class="app-pkg">maps</div></div>
+        <div class="app-card" onclick="launchApp('youtube')"><div class="app-icon">▶️</div><div class="app-name">YouTube</div><div class="app-pkg">youtube</div></div>
+        <div class="app-card" onclick="launchApp('browser')"><div class="app-icon">🌐</div><div class="app-name">Browser</div><div class="app-pkg">web</div></div>
+        <div class="app-card" onclick="launchApp('settings')"><div class="app-icon">⚙️</div><div class="app-name">Settings</div><div class="app-pkg">android.settings</div></div>
+        <div class="app-card" onclick="launchApp('spotify')"><div class="app-icon">🎵</div><div class="app-name">Music</div><div class="app-pkg">spotify</div></div>
+      </div>
+      <div class="section-title" style="margin-top:18px">Install APK</div>
+      <div class="install-drop" onclick="document.getElementById('apkInput').click()">
+        <div class="install-icon">📦</div>
+        <div>Tap to pick an APK to install</div>
+        <input type="file" id="apkInput" accept=".apk" style="display:none" onchange="installApk(this)" />
+      </div>
+    </section>
+
+    <!-- ===== FILES ===== -->
+    <section class="panel" id="panel-files">
+      <div class="panel-header"><div class="panel-title">FILES</div><div class="panel-subtitle">Browse & preview storage</div></div>
+      <div class="file-toolbar">
+        <button class="tool-btn" onclick="document.getElementById('fileUpload').click()">📤 Open</button>
+        <button class="tool-btn" onclick="requestStorageAccess()">🔓 Grant folder</button>
+        <input type="file" id="fileUpload" multiple style="display:none" onchange="handleFileUpload(this)" />
+      </div>
+      <div class="file-path" id="filePath">📂 Pick files or grant a folder</div>
+      <div class="file-list" id="fileList"></div>
+      <div id="filePreview" class="file-preview glass hidden"></div>
+    </section>
+
+    <!-- ===== EMAIL ===== -->
+    <section class="panel" id="panel-email">
+      <div class="panel-header"><div class="panel-title">MAIL</div><div class="panel-subtitle">Compose & send</div></div>
+      <div class="glass" style="padding:16px">
+        <div class="section-title">Compose</div>
+        <div class="form-group"><label>To</label><input type="email" id="emailTo" placeholder="recipient@email.com" class="jarvis-input" /></div>
+        <div class="form-group"><label>Subject</label><input type="text" id="emailSubject" placeholder="Subject…" class="jarvis-input" /></div>
+        <div class="form-group"><label>Message</label><textarea id="emailBody" placeholder="Your message…" class="jarvis-input" rows="5"></textarea></div>
+        <div class="form-row">
+          <button class="jarvis-btn" onclick="sendEmail()">📤 Send</button>
+          <button class="jarvis-btn secondary" onclick="aiDraftEmail()">🤖 Draft with JARVIS</button>
+        </div>
+      </div>
+      <div class="email-status" id="emailStatus"></div>
+    </section>
+
+    <!-- ===== CALENDAR ===== -->
+    <section class="panel" id="panel-calendar">
+      <div class="panel-header"><div class="panel-title">CALENDAR & ALARMS</div><div class="panel-subtitle">Schedule events, reminders & alarms</div></div>
+      <div class="calendar-widget glass" id="calendarWidget"></div>
+      <div class="event-form glass">
+        <div class="section-title">Add</div>
+        <div class="form-group"><label>Title</label><input type="text" id="eventTitle" placeholder="Event name…" class="jarvis-input" /></div>
+        <div class="form-row">
+          <div class="form-group half"><label>Date</label><input type="date" id="eventDate" class="jarvis-input" /></div>
+          <div class="form-group half"><label>Time</label><input type="time" id="eventTime" class="jarvis-input" /></div>
+        </div>
+        <div class="form-group"><label>Type</label>
+          <select id="eventType" class="jarvis-input">
+            <option value="event">📅 Calendar event</option>
+            <option value="alarm">⏰ Alarm</option>
+            <option value="reminder">🔔 Reminder</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <button class="jarvis-btn" onclick="addEvent()">➕ Add</button>
+          <button class="jarvis-btn secondary" onclick="connectGoogleCalendar()">📅 Google Calendar</button>
+        </div>
+      </div>
+      <div class="events-list" id="eventsList"></div>
+    </section>
+
+    <!-- ===== SCREEN ===== -->
+    <section class="panel" id="panel-screen">
+      <div class="panel-header"><div class="panel-title">SCREEN SCAN</div><div class="panel-subtitle">AI reads & explains any image</div></div>
+      <div class="screen-options">
+        <button class="jarvis-btn" onclick="captureScreen()">📸 Capture</button>
+        <button class="jarvis-btn secondary" onclick="document.getElementById('screenUpload').click()">📤 Upload image</button>
+        <input type="file" id="screenUpload" accept="image/*" style="display:none" onchange="analyzeScreenshot(this)" />
+      </div>
+      <div class="screen-preview" id="screenPreview">
+        <div class="screen-placeholder">
+          <div>Capture your screen or upload an image</div>
+          <div class="sub-note">JARVIS will read the text and tell you what it shows</div>
+        </div>
+      </div>
+      <div class="screen-result" id="screenResult"></div>
+    </section>
+
+    <!-- ===== MEMORY ===== -->
+    <section class="panel" id="panel-memory">
+      <div class="panel-header"><div class="panel-title">MEMORY</div><div class="panel-subtitle">What JARVIS remembers about you</div></div>
+      <div class="glass" style="padding:14px;margin-bottom:14px">
+        <div class="form-row">
+          <input type="text" id="memInput" placeholder="Add a fact JARVIS should remember…" class="jarvis-input" style="flex:1" />
+          <button class="jarvis-btn" onclick="addMemoryManual()">＋</button>
+        </div>
+      </div>
+      <div class="section-title">Stored facts</div>
+      <div class="mem-list" id="memList"></div>
+    </section>
+
+    <!-- ===== SETTINGS ===== -->
+    <section class="panel" id="panel-settings">
+      <div class="panel-header"><div class="panel-title">SETTINGS</div><div class="panel-subtitle">Configure JARVIS</div></div>
+      <div class="settings-list">
+
+        <div class="setting-item">
+          <div class="setting-info"><div class="setting-name">Gemini API key</div><div class="setting-desc">Free at aistudio.google.com — powers the AI</div></div>
+          <input type="password" id="apiKeyInput" class="jarvis-input small" placeholder="AIza…" onchange="saveApiKey()" style="max-width:130px" />
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info"><div class="setting-name">AI model</div><div class="setting-desc">Change if a model is unavailable in your region</div></div>
+          <select id="modelSelect" class="jarvis-input small" onchange="saveModel()">
+            <option value="gemini-2.0-flash">2.0 Flash</option>
+            <option value="gemini-2.0-flash-exp">2.0 Flash (exp)</option>
+            <option value="gemini-2.5-flash">2.5 Flash</option>
+            <option value="gemini-1.5-flash">1.5 Flash</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info"><div class="setting-name">Theme</div><div class="setting-desc">HUD colour identity</div></div>
+        </div>
+        <div class="theme-row">
+          <button class="theme-chip sel" data-theme="cyan" onclick="setTheme('cyan')">CYAN</button>
+          <button class="theme-chip" data-theme="gold" onclick="setTheme('gold')">GIDEON</button>
+          <button class="theme-chip" data-theme="red" onclick="setTheme('red')">CRIMSON</button>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info"><div class="setting-name">Voice</div><div class="setting-desc">Spoken reply style</div></div>
+          <select id="voiceSelect" class="jarvis-input small" onchange="saveVoice()">
+            <option value="deep">Deep / British</option>
+            <option value="default">System default</option>
+            <option value="robotic">Robotic</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info"><div class="setting-name">Wake word</div><div class="setting-desc">Say this to start listening</div></div>
+          <input type="text" id="wakeWord" class="jarvis-input small" value="hey jarvis" onchange="saveSettings()" style="max-width:120px" />
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info"><div class="setting-name">Always listening</div><div class="setting-desc">Wake word detection in background</div></div>
+          <label class="toggle"><input type="checkbox" id="alwaysListen" onchange="toggleAlwaysListen()" /><span class="slider"></span></label>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info"><div class="setting-name">Speak replies</div><div class="setting-desc">JARVIS reads answers aloud</div></div>
+          <label class="toggle"><input type="checkbox" id="autoSpeak" checked onchange="saveSettings()" /><span class="slider"></span></label>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info"><div class="setting-name">Ambient field</div><div class="setting-desc">Background particle animation</div></div>
+          <label class="toggle"><input type="checkbox" id="hudEffects" checked onchange="toggleHudEffects()" /><span class="slider"></span></label>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info"><div class="setting-name">Device permissions</div><div class="setting-desc">Mic, notifications, location, camera</div></div>
+          <button class="jarvis-btn small" onclick="requestPermissions()">Grant</button>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info"><div class="setting-name">Clear conversation</div><div class="setting-desc">Wipe chat history</div></div>
+          <button class="jarvis-btn small danger" onclick="clearConversation()">Clear</button>
+        </div>
+      </div>
+      <div class="settings-footer glass">
+        <div class="setting-name">JARVIS v8.0 — Stark HUD</div>
+        <div class="setting-desc" id="diagLine">All systems operational</div>
+      </div>
+    </section>
+
+  </div><!-- /main-content -->
+
+  <!-- BOTTOM TELEMETRY -->
+  <div class="hud-bottom">
+    <div class="hud-stat"><span class="stat-label">SYS</span><span class="stat-val" id="cpuStat">OK</span></div>
+    <div class="hud-stat"><span class="stat-label">MEM</span><span class="stat-val" id="memStat">—</span></div>
+    <div class="hud-stat"><span class="stat-label">NET</span><span class="stat-val" id="netStat">ONLINE</span></div>
+    <div class="hud-stat"><span class="stat-label">BAT</span><span class="stat-val" id="batStat">—</span></div>
+  </div>
+
+</div><!-- /mainApp -->
+
+<div class="toast" id="toast"></div>
+
+<div class="speak-overlay" id="speakOverlay">
+  <div class="speak-rings"><div class="speak-ring"></div><div class="speak-ring"></div><div class="speak-ring"></div></div>
+  <div class="speak-text" id="speakText"></div>
+</div>
+
+<script src="particles.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "appId": "com.stark.jarvis",
+  "appName": "JARVIS",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "allowMixedContent": true,
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
